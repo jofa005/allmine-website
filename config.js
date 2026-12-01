@@ -11,6 +11,4 @@ window.ALLMINE = {
   // Where "Support" goes (the contact form), and the address messages are sent to.
   supportUrl: "contact.html",
   supportEmail: "support@allmine.dev",
-  // Web3Forms access key for the contact form (public by design: it can only send messages to your inbox)
-  formKey: "0ebca217-9e66-4acf-acb4-bab8830797b4",
 };
