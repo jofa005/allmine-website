@@ -162,3 +162,13 @@ details a { color: var(--accent); }
 .cf-done { margin-top: 26px; padding: 24px; border-radius: 16px; background: var(--panel); border: 1px solid rgba(94,224,143,.3); }
 .cf-done h2 { text-align: left; font-size: 24px; margin: 0 0 8px; }
 .cf-done a { color: var(--accent); }
+/* Chrome autofill paints boxes light blue/white: keep them dark */
+.cf-field input:-webkit-autofill,
+.cf-field input:-webkit-autofill:hover,
+.cf-field input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+  -webkit-box-shadow: 0 0 0 1000px var(--panel) inset;
+  transition: background-color 600000s 0s;
+}
+.cf-field input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 1000px var(--panel) inset, 0 0 0 4px rgba(94,224,143,.12); }
