@@ -63,7 +63,7 @@
       var email = form.email.value.trim(), title = form.title.value.trim(), message = form.message.value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('Enter a valid email address so we can reply.', true); form.email.focus(); return; }
       if (!title) { say('Give your message a title.', true); form.title.focus(); return; }
-      if (message.length < 10) { say('Tell us a bit more in the message.', true); form.message.focus(); return; }
+      if (!message) { say('Write a message.', true); form.message.focus(); return; }
       if (form._honey.value) return;  // a bot filled the trap
       send.disabled = true; send.textContent = 'Sending…'; say('');
       fetch('https://formsubmit.co/ajax/' + encodeURIComponent(C.supportEmail || 'support@allmine.dev'), {
