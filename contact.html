@@ -7,8 +7,8 @@
   <meta name="description" content="Get help with Allmine, or send us a question.">
   <link rel="icon" href="favicon.ico">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=202612012209">
-  <script src="config.js?v=202612012205"></script>
+  <link rel="stylesheet" href="style.css?v=202612012227">
+  <script src="config.js?v=202612012227"></script>
 </head>
 <body>
   <header class="nav"><div class="wrap nav-in"><a class="brand" href="index.html"><img src="img/logo.png" alt="">Allmine</a></div></header>
@@ -32,7 +32,7 @@
           placeholder="What happened, and what were you trying to do? If Allmine showed an error, copy it here."></textarea>
       </div>
       <!-- Spam trap: people never see or fill this; bots do -->
-      <input type="text" name="_honey" class="cf-trap" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <input type="text" name="botcheck" class="cf-trap" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <p class="cf-status" id="cf-status" role="status" hidden></p>
       <button class="btn primary lg" type="submit" id="cf-send">Send message</button>
     </form>
@@ -50,7 +50,7 @@
     <nav><a href="index.html">Home</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
     <p class="small muted">Allmine is not an official Minecraft product. It is not approved by or associated with Mojang or Microsoft.</p>
   </div></footer>
-  <script src="site.js?v=202612012205"></script>
+  <script src="site.js?v=202612012227"></script>
   <script>
   (function () {
     var C = window.ALLMINE || {};
@@ -64,18 +64,18 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('Enter a valid email address so we can reply.', true); form.email.focus(); return; }
       if (!title) { say('Give your message a title.', true); form.title.focus(); return; }
       if (!message) { say('Write a message.', true); form.message.focus(); return; }
-      if (form._honey.value) return;  // a bot filled the trap
+      if (form.botcheck.value) return;  // a bot filled the trap
       send.disabled = true; send.textContent = 'Sending…'; say('');
       // Give up after 30 seconds instead of spinning forever
       var ctl = window.AbortController ? new AbortController() : null;
       var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);
       var slow = setTimeout(function () { say('Still sending… this can take a little while.'); }, 6000);
-      fetch('https://formsubmit.co/ajax/' + encodeURIComponent(C.supportEmail || 'support@allmine.dev'), {
+      fetch('https://api.web3forms.com/submit', {
         method: 'POST', signal: ctl ? ctl.signal : undefined,
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
-          email: email, title: title, message: message,
-          _subject: '[Allmine support] ' + title, _replyto: email, _template: 'table', _captcha: 'false'
+          access_key: C.formKey, subject: '[Allmine support] ' + title, from_name: 'Allmine website',
+          email: email, replyto: email, title: title, message: message, botcheck: ''
         })
       }).then(function (r) {
           return r.text().then(function (t) { var j = {}; try { j = JSON.parse(t); } catch (e) {} return { ok: r.ok, j: j }; });
