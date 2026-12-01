@@ -66,25 +66,36 @@
       if (!message) { say('Write a message.', true); form.message.focus(); return; }
       if (form._honey.value) return;  // a bot filled the trap
       send.disabled = true; send.textContent = 'Sending…'; say('');
+      // Give up after 30 seconds instead of spinning forever
+      var ctl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 30000);
+      var slow = setTimeout(function () { say('Still sending… this can take a little while.'); }, 6000);
       fetch('https://formsubmit.co/ajax/' + encodeURIComponent(C.supportEmail || 'support@allmine.dev'), {
-        method: 'POST',
+        method: 'POST', signal: ctl ? ctl.signal : undefined,
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
           email: email, title: title, message: message,
           _subject: '[Allmine support] ' + title, _replyto: email, _template: 'table', _captcha: 'false'
         })
-      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      }).then(function (r) {
+          return r.text().then(function (t) { var j = {}; try { j = JSON.parse(t); } catch (e) {} return { ok: r.ok, j: j }; });
+        })
         .then(function (res) {
-          if (!res.ok || String(res.j.success) !== 'true') throw new Error(res.j.message || 'failed');
+          if (!res.ok || String(res.j.success) !== 'true') {
+            var err = new Error(res.j.message || 'failed'); err.server = res.j.message; throw err;
+          }
           form.hidden = true;
           document.getElementById('cf-done-email').textContent = email;
           document.getElementById('cf-done').hidden = false;
         })
-        .catch(function () {
+        .catch(function (err) {
           send.disabled = false; send.textContent = 'Send message';
-          say('Your message couldn\'t be sent. Check your connection and try again, or email ' +
-              (C.supportEmail || 'support@allmine.dev') + ' directly.', true);
-        });
+          var direct = ' You can also email ' + (C.supportEmail || 'support@allmine.dev') + ' directly.';
+          if (err && err.name === 'AbortError') say('Sending took too long, so it was stopped. Try again in a minute.' + direct, true);
+          else if (err && err.server) say(err.server + direct, true);  // e.g. "This form needs Activation..."
+          else say('Your message couldn\'t be sent. Check your connection and try again.' + direct, true);
+        })
+        .then(function () { clearTimeout(timer); clearTimeout(slow); });
     });
   })();
   </script>
