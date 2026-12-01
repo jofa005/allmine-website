@@ -144,3 +144,21 @@ details a { color: var(--accent); }
   .section { padding: 72px 0; }
   .cta .btn { width: 100%; }
 }
+
+/* contact form */
+.contact-form { display: grid; gap: 18px; margin-top: 26px; }
+.cf-field { display: grid; gap: 6px; }
+.cf-field label { font-weight: 600; font-size: 15px; }
+.cf-field input, .cf-field textarea { width: 100%; font: inherit; font-size: 15px; color: var(--text); background: var(--panel);
+  border: 1px solid var(--line-2); border-radius: 12px; padding: 12px 14px; transition: border-color .2s, box-shadow .2s; }
+.cf-field textarea { resize: vertical; min-height: 160px; line-height: 1.55; }
+.cf-field input:focus, .cf-field textarea:focus { outline: none; border-color: rgba(94,224,143,.55); box-shadow: 0 0 0 4px rgba(94,224,143,.12); }
+.cf-hint { font-size: 13px; color: var(--muted); }
+.cf-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.cf-status { margin: 0; font-size: 14px; color: var(--accent); }
+.cf-status.bad { color: #ff8080; }
+.contact-form .btn { justify-self: start; }
+.contact-form .btn:disabled { opacity: .6; pointer-events: none; }
+.cf-done { margin-top: 26px; padding: 24px; border-radius: 16px; background: var(--panel); border: 1px solid rgba(94,224,143,.3); }
+.cf-done h2 { text-align: left; font-size: 24px; margin: 0 0 8px; }
+.cf-done a { color: var(--accent); }

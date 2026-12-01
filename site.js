@@ -14,9 +14,18 @@
   });
 
   document.querySelectorAll('[data-download]').forEach(function (el) { el.href = C.downloadUrl || '#'; });
+  // "Support" buttons open the contact page; links that show the address open an email
   document.querySelectorAll('[data-support]').forEach(function (el) {
-    el.href = C.supportUrl || '#';
-    if (C.supportLabel && el.hasAttribute('data-label')) el.textContent = C.supportLabel;
+    if (el.hasAttribute('data-label') && C.supportEmail) {
+      el.href = 'mailto:' + C.supportEmail;
+      el.textContent = C.supportEmail;
+    } else {
+      el.href = C.supportUrl || '#';
+    }
+  });
+  document.querySelectorAll('[data-support-email]').forEach(function (el) {
+    el.href = 'mailto:' + (C.supportEmail || '');
+    el.textContent = C.supportEmail || '';
   });
 
   // Fade sections in as they scroll into view

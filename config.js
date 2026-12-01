@@ -8,7 +8,7 @@ window.ALLMINE = {
   // Where the .exe is downloaded from. This works once you publish a GitHub release
   // with the file Allmine.exe attached (github.com/jofa005/Allmine > Releases > Draft a new release).
   downloadUrl: "https://github.com/jofa005/Allmine/releases/latest/download/Allmine.exe",
-  // How people contact you for help (an email, or the GitHub issues page).
-  supportUrl: "mailto:support@allmine.dev",
-  supportLabel: "support@allmine.dev",
+  // Where "Support" goes (the contact form), and the address messages are sent to.
+  supportUrl: "contact.html",
+  supportEmail: "support@allmine.dev",
 };
