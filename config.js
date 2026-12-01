@@ -9,6 +9,6 @@ window.ALLMINE = {
   // with the file Allmine.exe attached (github.com/jofa005/Allmine > Releases > Draft a new release).
   downloadUrl: "https://github.com/jofa005/Allmine/releases/latest/download/Allmine.exe",
   // How people contact you for help (an email, or the GitHub issues page).
-  supportUrl: "https://github.com/jofa005/Allmine/issues",
-  supportLabel: "GitHub issues",
+  supportUrl: "mailto:support@allmine.dev",
+  supportLabel: "support@allmine.dev",
 };
