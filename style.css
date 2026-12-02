@@ -172,3 +172,14 @@ details a { color: var(--accent); }
   transition: background-color 600000s 0s;
 }
 .cf-field input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 1000px var(--panel) inset, 0 0 0 4px rgba(94,224,143,.12); }
+
+/* antivirus / SmartScreen note */
+.av-note { display: flex; gap: 16px; max-width: 760px; margin: 28px auto 0; padding: 20px 22px; border-radius: 16px;
+  background: rgba(255,200,87,.07); border: 1px solid rgba(255,200,87,.35); text-align: left; }
+.av-ic { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 800; color: #1a1300; background: #ffc857; }
+.av-note h3 { margin: 2px 0 6px; font-size: 17px; }
+.av-note p { margin: 0 0 8px; color: #c9cfda; font-size: 15px; }
+.av-note p:last-child { margin-bottom: 0; }
+.av-note a { color: var(--accent); }
+@media (max-width: 520px) { .av-note { flex-direction: column; gap: 10px; } }
