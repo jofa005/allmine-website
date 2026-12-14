@@ -183,3 +183,4 @@ details a { color: var(--accent); }
 .av-note p:last-child { margin-bottom: 0; }
 .av-note a { color: var(--accent); }
 @media (max-width: 520px) { .av-note { flex-direction: column; gap: 10px; } }
+.price-note { margin: -10px 0 20px; font-size: 13px; color: var(--muted); }

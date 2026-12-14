@@ -1,7 +1,8 @@
 // ===== Change these, then upload the website folder again =====
 window.ALLMINE = {
-  // What you charge (shown on the page). An example - pick your own price.
-  price: "£4.99",
+  // What you charge. Must match the product's prices in Polar: UK visitors see priceUK, everyone else priceWorld.
+  priceUK: "£4.99",
+  priceWorld: "$5.99",
   // Your Polar checkout link: Polar > Products > Checkout Links > create one for Allmine, copy its URL.
   // Leave it empty ("") and the Buy buttons say "Coming soon".
   checkoutUrl: "https://buy.polar.sh/polar_cl_4aX9aHVLKo1wyiW8gT8rM6AUYhFfgaSBrmW2k3wBFy0",

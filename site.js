@@ -1,6 +1,18 @@
 (function () {
   var C = window.ALLMINE || {};
-  document.querySelectorAll('[data-price]').forEach(function (el) { el.textContent = C.price || ''; });
+  // Polar charges £ in the UK and $ everywhere else, so show the visitor the price they'll pay.
+  var uk = false;
+  try {
+    var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    uk = /^Europe\/(London|Belfast|Guernsey|Jersey|Isle_of_Man)$/.test(tz) ||
+         /-GB$/i.test(navigator.language || '');
+  } catch (e) {}
+  var price = (uk ? C.priceUK : C.priceWorld) || C.priceUK || C.priceWorld || '';
+  document.querySelectorAll('[data-price]').forEach(function (el) { el.textContent = price; });
+  document.querySelectorAll('[data-price-note]').forEach(function (el) {
+    el.textContent = C.priceUK && C.priceWorld
+      ? C.priceUK + ' in the UK, ' + C.priceWorld + ' everywhere else. The checkout shows your price.' : '';
+  });
 
   document.querySelectorAll('[data-buy]').forEach(function (el) {
     if (C.checkoutUrl) {
