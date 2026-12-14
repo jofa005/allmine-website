@@ -1,14 +1,25 @@
 (function () {
   var C = window.ALLMINE || {};
-  // Polar charges £ in the UK and $ everywhere else, so show the visitor the price they'll pay.
-  var uk = false;
+  // Polar charges £ in the UK and $ everywhere else, based on where the visitor's connection is.
+  // Show a quick guess from the time zone, then the real answer from Cloudflare's country check.
+  function showPrice(uk) {
+    var price = (uk ? C.priceUK : C.priceWorld) || C.priceUK || C.priceWorld || '';
+    document.querySelectorAll('[data-price]').forEach(function (el) { el.textContent = price; });
+  }
+  var guess = false;
   try {
-    var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-    uk = /^Europe\/(London|Belfast|Guernsey|Jersey|Isle_of_Man)$/.test(tz) ||
-         /-GB$/i.test(navigator.language || '');
+    guess = /^Europe\/(London|Belfast|Guernsey|Jersey|Isle_of_Man)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '');
   } catch (e) {}
-  var price = (uk ? C.priceUK : C.priceWorld) || C.priceUK || C.priceWorld || '';
-  document.querySelectorAll('[data-price]').forEach(function (el) { el.textContent = price; });
+  showPrice(guess);
+  if (window.fetch) {
+    fetch('https://www.cloudflare.com/cdn-cgi/trace', { cache: 'no-store' })
+      .then(function (r) { return r.text(); })
+      .then(function (t) {
+        var m = /^loc=([A-Z]{2})$/m.exec(t);
+        if (m) showPrice(/^(GB|GG|JE|IM)$/.test(m[1]));
+      })
+      .catch(function () {});
+  }
   document.querySelectorAll('[data-price-note]').forEach(function (el) {
     el.textContent = C.priceUK && C.priceWorld
       ? C.priceUK + ' in the UK, ' + C.priceWorld + ' everywhere else. The checkout shows your price.' : '';
