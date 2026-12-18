@@ -1,14 +1,18 @@
 (function () {
   var C = window.ALLMINE || {};
-  // Polar charges £ in the UK and $ everywhere else, based on where the visitor's connection is.
-  // Show a quick guess from the time zone, then the real answer from Cloudflare's country check.
-  function showPrice(uk) {
-    var price = (uk ? C.priceUK : C.priceWorld) || C.priceUK || C.priceWorld || '';
+  // Polar charges £ in the UK, € in euro countries and $ everywhere else, based on where the
+  // visitor's connection is. Show a quick guess from the time zone, then Cloudflare's country check.
+  var UK = /^(GB|GG|JE|IM)$/;
+  var EURO = /^(AT|BE|BG|HR|CY|EE|FI|FR|DE|GR|IE|IT|LV|LT|LU|MT|NL|PT|SK|SI|ES|AD|MC|SM|VA|ME|XK)$/;
+  function showPrice(region) {
+    var price = { uk: C.priceUK, euro: C.priceEuro }[region] || C.priceWorld || C.priceUK || '';
     document.querySelectorAll('[data-price]').forEach(function (el) { el.textContent = price; });
   }
-  var guess = false;
+  var guess = 'world';
   try {
-    guess = /^Europe\/(London|Belfast|Guernsey|Jersey|Isle_of_Man)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '');
+    var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (/^Europe\/(London|Belfast|Guernsey|Jersey|Isle_of_Man)$/.test(tz)) guess = 'uk';
+    else if (/^Europe\/(Vienna|Brussels|Sofia|Zagreb|Nicosia|Tallinn|Helsinki|Paris|Berlin|Athens|Dublin|Rome|Riga|Vilnius|Luxembourg|Malta|Amsterdam|Lisbon|Bratislava|Ljubljana|Madrid|Andorra|Monaco|San_Marino|Vatican|Podgorica)$|^Atlantic\/(Canary|Madeira|Azores)$/.test(tz)) guess = 'euro';
   } catch (e) {}
   showPrice(guess);
   if (window.fetch) {
@@ -16,13 +20,16 @@
       .then(function (r) { return r.text(); })
       .then(function (t) {
         var m = /^loc=([A-Z]{2})$/m.exec(t);
-        if (m) showPrice(/^(GB|GG|JE|IM)$/.test(m[1]));
+        if (m) showPrice(UK.test(m[1]) ? 'uk' : EURO.test(m[1]) ? 'euro' : 'world');
       })
       .catch(function () {});
   }
   document.querySelectorAll('[data-price-note]').forEach(function (el) {
-    el.textContent = C.priceUK && C.priceWorld
-      ? C.priceUK + ' in the UK, ' + C.priceWorld + ' everywhere else. The checkout shows your price.' : '';
+    var parts = [];
+    if (C.priceUK) parts.push(C.priceUK + ' in the UK');
+    if (C.priceEuro) parts.push(C.priceEuro + ' in euro countries');
+    el.textContent = parts.length && C.priceWorld
+      ? parts.join(', ') + ', ' + C.priceWorld + ' everywhere else. The checkout shows your price.' : '';
   });
 
   document.querySelectorAll('[data-buy]').forEach(function (el) {
