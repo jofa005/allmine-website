@@ -15,15 +15,27 @@
     else if (/^Europe\/(Vienna|Brussels|Sofia|Zagreb|Nicosia|Tallinn|Helsinki|Paris|Berlin|Athens|Dublin|Rome|Riga|Vilnius|Luxembourg|Malta|Amsterdam|Lisbon|Bratislava|Ljubljana|Madrid|Andorra|Monaco|San_Marino|Vatican|Podgorica)$|^Atlantic\/(Canary|Madeira|Azores)$/.test(tz)) guess = 'euro';
   } catch (e) {}
   showPrice(guess);
-  if (window.fetch) {
-    fetch('https://www.cloudflare.com/cdn-cgi/trace', { cache: 'no-store' })
+  // Several country lookups, tried in turn: privacy browsers and ad blockers often block one of them.
+  var LOOKUPS = [
+    ['https://www.cloudflare.com/cdn-cgi/trace', function (t) { var m = /^loc=([A-Z]{2})$/m.exec(t); return m && m[1]; }],
+    ['https://api.country.is/', function (t) { return JSON.parse(t).country; }],
+    ['https://get.geojs.io/v1/ip/country.json', function (t) { return JSON.parse(t).country; }]
+  ];
+  function lookup(n) {
+    if (!window.fetch || n >= LOOKUPS.length) return;
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 3000);
+    fetch(LOOKUPS[n][0], { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
       .then(function (r) { return r.text(); })
       .then(function (t) {
-        var m = /^loc=([A-Z]{2})$/m.exec(t);
-        if (m) showPrice(UK.test(m[1]) ? 'uk' : EURO.test(m[1]) ? 'euro' : 'world');
+        clearTimeout(timer);
+        var c = String(LOOKUPS[n][1](t) || '').toUpperCase();
+        if (!/^[A-Z]{2}$/.test(c)) throw new Error('no country');
+        showPrice(UK.test(c) ? 'uk' : EURO.test(c) ? 'euro' : 'world');
       })
-      .catch(function () {});
+      .catch(function () { clearTimeout(timer); lookup(n + 1); });
   }
+  lookup(0);
   document.querySelectorAll('[data-price-note]').forEach(function (el) {
     var parts = [];
     if (C.priceUK) parts.push(C.priceUK + ' in the UK');
