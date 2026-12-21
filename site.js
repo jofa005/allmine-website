@@ -70,6 +70,69 @@
     el.textContent = C.supportEmail || '';
   });
 
+  // ----- Google Analytics: nothing loads from Google Analytics until the visitor accepts -----
+  var GA = C.analyticsId, KEY = 'allmine-cookies', gaOn = false;
+  function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function gtag() { window.dataLayer.push(arguments); }
+  function startAnalytics() {
+    window['ga-disable-' + GA] = false;
+    if (gaOn) return;
+    gaOn = true;
+    // Only the real site is counted, not test copies
+    if (!/(^|\.)allmine\.dev$/.test(location.hostname)) return;
+    window.dataLayer = window.dataLayer || [];
+    gtag('js', new Date());
+    gtag('config', GA, { allow_google_signals: false, allow_ad_personalization_signals: false });
+    var s = document.createElement('script');
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA);
+    document.head.appendChild(s);
+  }
+  function stopAnalytics() {
+    window['ga-disable-' + GA] = true;
+    document.cookie.split(';').forEach(function (c) {
+      var name = c.split('=')[0].trim();
+      if (!/^_ga(_|$)/.test(name)) return;
+      ['', '; domain=' + location.hostname, '; domain=.allmine.dev'].forEach(function (d) {
+        document.cookie = name + '=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT' + d;
+      });
+    });
+  }
+  function track(name) {
+    if (gaOn && window.dataLayer && !window['ga-disable-' + GA]) gtag('event', name, { page: location.pathname });
+  }
+  function showBanner() {
+    if (document.querySelector('.cookies')) return;
+    var box = document.createElement('section');
+    box.className = 'cookies';
+    box.setAttribute('aria-label', 'Cookie choice');
+    box.innerHTML = '<p>Can we use Google Analytics cookies to see how many people visit and which pages they use? ' +
+      'The site works the same either way. <a href="privacy.html#website">Privacy</a></p>' +
+      '<div><button type="button" class="btn sm" data-choice="no">Decline</button>' +
+      '<button type="button" class="btn sm" data-choice="yes">Accept</button></div>';
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-choice]'); if (!b) return;
+      try { localStorage.setItem(KEY, b.dataset.choice); } catch (err) {}
+      box.remove();
+      if (b.dataset.choice === 'yes') startAnalytics(); else stopAnalytics();
+    });
+    document.body.appendChild(box);
+  }
+  if (GA) {
+    if (saved() === 'yes') startAnalytics();
+    else if (saved() !== 'no') showBanner();
+    var nav = document.querySelector('.foot nav');
+    if (nav) {
+      var again = document.createElement('button');
+      again.type = 'button'; again.className = 'foot-btn'; again.textContent = 'Cookies';
+      again.onclick = showBanner; nav.appendChild(again);
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a'); if (!a) return;
+      if (a.hasAttribute('data-buy') && a.href === C.checkoutUrl) track('buy_click');
+      else if (a.hasAttribute('data-download')) track('download_click');
+    });
+  }
+
   // Fade sections in as they scroll into view
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {

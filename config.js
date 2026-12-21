@@ -16,4 +16,7 @@ window.ALLMINE = {
   supportEmail: "support@allmine.dev",
   // Web3Forms access key for the contact form (public by design: it can only send messages to your inbox)
   formKey: "0ebca217-9e66-4acf-acb4-bab8830797b4",
+  // Google Analytics Measurement ID (public). Only loads after a visitor accepts cookies.
+  // Empty ("") turns off analytics and the cookie banner.
+  analyticsId: "G-KG7WY833EF",
 };
