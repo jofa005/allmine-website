@@ -149,6 +149,10 @@
     });
   });
 
+  if (/Android|iPhone|iPad/i.test(navigator.userAgent)) {
+    document.querySelectorAll('[data-phone]').forEach(function (el) { el.hidden = false; });
+  }
+
   // Fade sections in as they scroll into view
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
