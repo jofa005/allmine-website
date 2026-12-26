@@ -197,3 +197,17 @@ details a { color: var(--accent); }
 .foot-btn { background: none; border: 0; padding: 0; font: inherit; font-size: 15px; color: var(--muted); cursor: pointer; }
 .foot-btn:hover { color: var(--text); }
 @media (max-width: 640px) { .cookies { flex-direction: column; align-items: stretch; } .cookies .btn { flex: 1; } .foot nav { flex-wrap: wrap; } }
+
+/* parents page, refund promise */
+.promise { margin: 10px 0 0; color: #c9cfda; }
+.promise a { color: var(--accent); }
+.lead-sm { font-size: 18px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 26px 0 10px; }
+.facts > div { background: var(--panel); border: 1px solid rgba(94,224,143,.3); border-radius: 14px; padding: 18px; }
+.facts b { display: block; font-size: 18px; margin-bottom: 4px; }
+.facts > div > span { color: #b8c0cc; font-size: 15px; }
+.cta.left { justify-content: flex-start; margin-top: 34px; }
+.legal .cta a.primary { color: var(--ink); }
+.legal .cta a.ghost { color: var(--text); }
+.share { margin-top: 10px; color: var(--text); font-family: inherit; font-size: 15px; }
+.share-note { color: var(--accent); overflow-wrap: anywhere; }

@@ -133,6 +133,22 @@
     });
   }
 
+  // "Send this to a parent": the phone's share menu, or copy the link on a PC
+  document.querySelectorAll('[data-share]').forEach(function (b) {
+    var url = 'https://allmine.dev/parents.html';
+    var msg = 'Can I get this? It\'s a Minecraft launcher. This page explains it for parents:';
+    function note(t) { var n = document.querySelector('[data-share-note]'); if (n) { n.hidden = false; n.textContent = t; } }
+    b.addEventListener('click', function () {
+      track('parent_share');
+      if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
+        navigator.share({ title: 'Allmine: information for parents', text: msg, url: url }).catch(function () {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg + ' ' + url).then(function () { note('Copied! Paste it into a message to them.'); },
+          function () { note('Send them this link: ' + url); });
+      } else note('Send them this link: ' + url);
+    });
+  });
+
   // Fade sections in as they scroll into view
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
